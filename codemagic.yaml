@@ -1,0 +1,34 @@
+workflows:
+  unsigned-ipa:
+    name: GWM CarMate unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Build unsigned app
+        script: |
+          set -e
+          xcodebuild \
+            -project HavalCockpit.xcodeproj \
+            -scheme HavalCockpit \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build
+      - name: Package unsigned IPA
+        script: |
+          set -e
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HavalCockpit.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload build/HavalCockpit-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          cd build
+          zip -qry HavalCockpit-unsigned.ipa Payload
+          ls -lh HavalCockpit-unsigned.ipa
+    artifacts:
+      - build/*.ipa
