@@ -8,15 +8,23 @@ permissions:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
-      - name: Download IPA from Codemagic
+      - uses: actions/checkout@v4
+      - name: Build unsigned app
         run: |
-          curl -fL "https://api.codemagic.io/artifacts/bae00293-a4ef-4789-9170-739c475679d3/c3f3f3db-5b7a-444f-8574-3b547b4b7101/HavalCockpit-unsigned.ipa" -o HavalCockpit-unsigned.ipa
+          xcodebuild -project HavalCockpit.xcodeproj -scheme HavalCockpit -configuration Release -sdk iphoneos -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" clean build
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/HavalCockpit.app"
+          test -d "$APP_PATH"
+          rm -rf build/Payload HavalCockpit-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R "$APP_PATH" build/Payload/
+          (cd build && zip -qry ../HavalCockpit-unsigned.ipa Payload)
           ls -lh HavalCockpit-unsigned.ipa
-          file HavalCockpit-unsigned.ipa
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create unsigned-2026-12-30 HavalCockpit-unsigned.ipa --repo "${{ github.repository }}" --title "HavalCockpit unsigned IPA 2026-12-30" --notes "Unsigned IPA built by Codemagic from main (gwm-carmate-ios). Download HavalCockpit-unsigned.ipa below."
+          gh release create unsigned-2026-12-30 HavalCockpit-unsigned.ipa --repo "${{ github.repository }}" --title "HavalCockpit unsigned IPA 2026-12-30" --notes "Unsigned IPA for gwm-carmate-ios (main). Download HavalCockpit-unsigned.ipa below." || gh release upload unsigned-2026-12-30 HavalCockpit-unsigned.ipa --repo "${{ github.repository }}" --clobber
