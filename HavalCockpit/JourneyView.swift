@@ -3,17 +3,19 @@ struct JourneyView: View {
     @EnvironmentObject var store: VehicleStore
     @State private var period = "周"
     var body: some View {
-        ScrollView {
-            VStack(spacing: 16) {
+        ZStack {
+            AppBackground()
+            ScrollView {
+            VStack(spacing: 14) {
                 PageHeader(eyebrow: "JOURNEY / 03", title: "行程", subtitle: "车机轨迹同步 · 每一段都算数")
                 Picker("", selection: $period) {
                     ForEach(["周", "月", "年"], id: \.self) { Text($0) }
-                }.pickerStyle(.segmented)
+                }.pickerStyle(.segmented).tint(Color.sunset)
                 GlassCard {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("总里程").foregroundStyle(.secondary)
                         Text(store.status.mileage.map { String(format: "%.0f km", $0) } ?? "-- km")
-                            .font(.largeTitle.bold())
+                            .font(.system(.title, design: .rounded).weight(.bold)).foregroundStyle(Color.ink)
                         Text("行程轨迹接口尚未接入，当前仅同步总里程。")
                             .font(.footnote).foregroundStyle(.secondary)
                     }
@@ -30,7 +32,8 @@ struct JourneyView: View {
                         }
                     }
                 }
-            }.padding(20)
+            }.padding(.horizontal, 18).padding(.vertical, 14)
+            }
         }
     }
 }
