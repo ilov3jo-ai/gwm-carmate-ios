@@ -705,6 +705,7 @@ final class GWMClient {
             throw GWMError.schema("AES 输入无效")
         }
         var out = Data(count: data.count + kCCBlockSizeAES128)
+        let outCapacity = out.count
         var moved = 0
         let status = out.withUnsafeMutableBytes { outBuf in
             data.withUnsafeBytes { inBuf in
