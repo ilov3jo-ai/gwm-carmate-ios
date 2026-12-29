@@ -1,0 +1,77 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1; classes = {}; objectVersion = 56;
+	objects = {
+/* Begin PBXBuildFile section */
+		BB0000000000000000000000 /* HavalCockpitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000000 /* HavalCockpitApp.swift */; };
+		BB0000000000000000000001 /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000001 /* Models.swift */; };
+		BB0000000000000000000002 /* VehicleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000002 /* VehicleStore.swift */; };
+		BB0000000000000000000003 /* Glass.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000003 /* Glass.swift */; };
+		BB0000000000000000000004 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000004 /* RootView.swift */; };
+		BB0000000000000000000005 /* StatusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000005 /* StatusView.swift */; };
+		BB0000000000000000000006 /* RemoteView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000006 /* RemoteView.swift */; };
+		BB0000000000000000000007 /* JourneyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000007 /* JourneyView.swift */; };
+		BB0000000000000000000008 /* FuelView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000008 /* FuelView.swift */; };
+		BB0000000000000000000009 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000009 /* ProfileView.swift */; };
+		BB000000000000000000000A /* GWMClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000000A /* GWMClient.swift */; };
+		BB0000000000000000000099 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000099 /* Assets.xcassets */; };
+/* End PBXBuildFile section */
+/* Begin PBXFileReference section */
+		AA0000000000000000000000 /* HavalCockpitApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HavalCockpitApp.swift; sourceTree = "<group>"; };
+		AA0000000000000000000001 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		AA0000000000000000000002 /* VehicleStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VehicleStore.swift; sourceTree = "<group>"; };
+		AA0000000000000000000003 /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
+		AA0000000000000000000004 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000005 /* StatusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000006 /* RemoteView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000007 /* JourneyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = JourneyView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000008 /* FuelView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuelView.swift; sourceTree = "<group>"; };
+		AA0000000000000000000009 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		AA000000000000000000000A /* GWMClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GWMClient.swift; sourceTree = "<group>"; };
+		AA0000000000000000000099 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		CC0000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		CC0000000000000000000002 /* HavalCockpit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HavalCockpit.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+		DD0000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		EE0000000000000000000001 = {isa = PBXGroup; children = (EE0000000000000000000002 /* HavalCockpit */, EE0000000000000000000003 /* Products */,); sourceTree = "<group>"; };
+		EE0000000000000000000002 /* HavalCockpit */ = {isa = PBXGroup; children = (
+				AA0000000000000000000000 /* HavalCockpitApp.swift */,
+				AA0000000000000000000001 /* Models.swift */,
+				AA0000000000000000000002 /* VehicleStore.swift */,
+				AA0000000000000000000003 /* Glass.swift */,
+				AA0000000000000000000004 /* RootView.swift */,
+				AA0000000000000000000005 /* StatusView.swift */,
+				AA0000000000000000000006 /* RemoteView.swift */,
+				AA0000000000000000000007 /* JourneyView.swift */,
+				AA0000000000000000000008 /* FuelView.swift */,
+				AA0000000000000000000009 /* ProfileView.swift */,
+				AA000000000000000000000A /* GWMClient.swift */,
+				CC0000000000000000000001 /* Info.plist */,
+				AA0000000000000000000099 /* Assets.xcassets */,
+			); path = HavalCockpit; sourceTree = "<group>"; };
+		EE0000000000000000000003 /* Products */ = {isa = PBXGroup; children = (CC0000000000000000000002 /* HavalCockpit.app */,); name = Products; sourceTree = "<group>"; };
+		FF0000000000000000000001 /* HavalCockpit */ = {isa = PBXNativeTarget; buildConfigurationList = GG0000000000000000000002; buildPhases = (DD0000000000000000000002 /* Sources */, DD0000000000000000000001 /* Frameworks */, DD0000000000000000000003 /* Resources */,); buildRules = (); dependencies = (); name = HavalCockpit; productName = HavalCockpit; productReference = CC0000000000000000000002; productType = "com.apple.product-type.application"; };
+		HH0000000000000000000001 /* Project object */ = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1500; LastUpgradeCheck = 1500; TargetAttributes = {FF0000000000000000000001 = {CreatedOnToolsVersion = 15.0; }; }; }; buildConfigurationList = GG0000000000000000000001; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base,); mainGroup = EE0000000000000000000001; productRefGroup = EE0000000000000000000003; projectDirPath = ""; projectRoot = ""; targets = (FF0000000000000000000001 /* HavalCockpit */,); };
+		DD0000000000000000000003 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (BB0000000000000000000099 /* Assets.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		DD0000000000000000000002 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+				BB0000000000000000000000 /* HavalCockpitApp.swift in Sources */,
+				BB0000000000000000000001 /* Models.swift in Sources */,
+				BB0000000000000000000002 /* VehicleStore.swift in Sources */,
+				BB0000000000000000000003 /* Glass.swift in Sources */,
+				BB0000000000000000000004 /* RootView.swift in Sources */,
+				BB0000000000000000000005 /* StatusView.swift in Sources */,
+				BB0000000000000000000006 /* RemoteView.swift in Sources */,
+				BB0000000000000000000007 /* JourneyView.swift in Sources */,
+				BB0000000000000000000008 /* FuelView.swift in Sources */,
+				BB0000000000000000000009 /* ProfileView.swift in Sources */,
+				BB000000000000000000000A /* GWMClient.swift in Sources */,
+			); runOnlyForDeploymentPostprocessing = 0; };
+		II0000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = dwarf; ENABLE_STRICT_OBJC_MSGSEND = YES; GCC_DYNAMIC_NO_PIC = NO; GCC_OPTIMIZATION_LEVEL = 0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE; ONLY_ACTIVE_ARCH = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; }; name = Debug; };
+		II0000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; COPY_PHASE_STRIP = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; ENABLE_NS_ASSERTIONS = NO; ENABLE_STRICT_OBJC_MSGSEND = YES; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MTL_ENABLE_DEBUG_INFO = NO; SWIFT_COMPILATION_MODE = wholemodule; SWIFT_OPTIMIZATION_LEVEL = "-O"; VALIDATE_PRODUCT = YES; }; name = Release; };
+		II0000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = HavalCockpit/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.fu.havalcockpit; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
+		II0000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 1; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = HavalCockpit/Info.plist; IPHONEOS_DEPLOYMENT_TARGET = 17.0; MARKETING_VERSION = 0.1.0; PRODUCT_BUNDLE_IDENTIFIER = com.fu.havalcockpit; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_VERSION = 5.0; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
+		GG0000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (II0000000000000000000001 /* Debug */, II0000000000000000000002 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		GG0000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (II0000000000000000000003 /* Debug */, II0000000000000000000004 /* Release */,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = HH0000000000000000000001 /* Project object */;
+}
