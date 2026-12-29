@@ -9,7 +9,7 @@ jobs:
   # 冒烟测试先行：模拟器里真启动 App，闪退则 CI 失败、不产出 IPA。
   # 未登录状态应停在登录页，不联网、不触碰车辆。
   smoke-test:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -77,7 +77,7 @@ jobs:
 
   build:
     needs: smoke-test
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
