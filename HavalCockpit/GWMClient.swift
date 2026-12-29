@@ -717,7 +717,7 @@ final class GWMClient {
                                 keyBuf.baseAddress, key.count,
                                 ivBuf.baseAddress,
                                 inBuf.baseAddress, data.count,
-                                outBuf.baseAddress, out.count, &moved)
+                                outBuf.baseAddress, outCapacity, &moved)
                     }
                 }
             }
