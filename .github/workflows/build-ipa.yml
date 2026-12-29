@@ -1,0 +1,119 @@
+name: Build unsigned IPA
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  # 冒烟测试先行：模拟器里真启动 App，闪退则 CI 失败、不产出 IPA。
+  # 未登录状态应停在登录页，不联网、不触碰车辆。
+  smoke-test:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build for simulator
+        run: |
+          xcodebuild \
+            -project HavalCockpit.xcodeproj \
+            -scheme HavalCockpit \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build-sim \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Boot simulator, install and launch
+        run: |
+          set -euo pipefail
+          APP_PATH=$(find build-sim/Build/Products -name "HavalCockpit.app" -type d | head -n 1)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          UDID=$(xcrun simctl list devices available --json | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          devices = [d for runtime in data["devices"].values() for d in runtime
+                     if d.get("isAvailable") and "iPhone" in d.get("name", "")]
+          assert devices, "no available iPhone simulator"
+          devices.sort(key=lambda d: d.get("state") != "Booted")
+          print(devices[0]["udid"])')
+          echo "Simulator UDID: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$APP_PATH"
+          LAUNCH_OUT=$(xcrun simctl launch "$UDID" com.fu.havalcockpit)
+          echo "Launch: $LAUNCH_OUT"
+          echo "$UDID" > simulator-udid.txt
+
+      - name: Verify app stays alive (no crash)
+        run: |
+          set -euo pipefail
+          UDID=$(cat simulator-udid.txt)
+          sleep 10
+          xcrun simctl io "$UDID" screenshot smoke-test.png || true
+          if xcrun simctl spawn "$UDID" launchctl list | grep -q "com.fu.havalcockpit"; then
+            echo "OK: app still running after 10s, no crash"
+          else
+            echo "FAIL: app process not found — it crashed on launch"
+            xcrun simctl spawn "$UDID" log show --last 2m \
+              --predicate 'process == "HavalCockpit"' || true
+            exit 1
+          fi
+
+      - name: Upload smoke-test screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-test-screenshot
+          path: smoke-test.png
+          if-no-files-found: ignore
+          retention-days: 30
+
+  build:
+    needs: smoke-test
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      # CODE_SIGNING_ALLOWED=NO 生成未签名 .app，再打包成未签名 .ipa，
+      # 之后用免费 Apple ID 在本地签名安装。
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project HavalCockpit.xcodeproj \
+            -scheme HavalCockpit \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          APP_PATH=$(find build/Build/Products -name "HavalCockpit.app" -type d | head -n 1)
+          echo "App: $APP_PATH"
+          test -n "$APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r GWM-CarMate-unsigned.ipa Payload
+          ls -lh GWM-CarMate-unsigned.ipa
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GWM-CarMate-unsigned-ipa
+          path: GWM-CarMate-unsigned.ipa
+          retention-days: 30
