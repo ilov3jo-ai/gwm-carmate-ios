@@ -15,6 +15,10 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.fu.havalcockpit
         SWIFT_VERSION: "5.0"
         TARGETED_DEVICE_FAMILY: "1"
+        SDKROOT: iphoneos
+        SUPPORTED_PLATFORMS: "iphoneos iphonesimulator"
+        SUPPORTS_MACCATALYST: NO
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
         INFOPLIST_FILE: HavalCockpit/Info.plist
         GENERATE_INFOPLIST_FILE: NO
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
