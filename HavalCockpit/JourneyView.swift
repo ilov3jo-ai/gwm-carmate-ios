@@ -38,7 +38,7 @@ struct LocationView: View {
         GlassCard(padding: 12) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("车辆位置").font(.headline).foregroundStyle(Color.ink)
+                    Text("车辆位置").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     IconCircle(system: "mappin.and.ellipse")
                 }
@@ -56,12 +56,12 @@ struct LocationView: View {
                                 .stroke(Color.sunset, lineWidth: 1.5)
                         }
                     }
-                    .frame(height: 300)
+                    .frame(height: 240)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                 } else {
                     RoundedRectangle(cornerRadius: 18, style: .continuous)
                         .fill(Color.chipBG)
-                        .frame(height: 300)
+                        .frame(height: 240)
                         .overlay {
                             VStack(spacing: 6) {
                                 Image(systemName: "mappin.slash")
@@ -103,7 +103,7 @@ struct LocationView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
+            .padding(.vertical, 12)
             .glassCard()
         }
         .buttonStyle(.plain)
@@ -133,7 +133,7 @@ struct LocationView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("行程轨迹（本地记录）")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     IconCircle(system: "point.topleft.down.to.point.bottomright.curvepath")
                 }
@@ -149,7 +149,7 @@ struct LocationView: View {
                                 .tint(Color.sunset)
                         }
                     }
-                    .frame(height: 200)
+                    .frame(height: 160)
                     .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                     .allowsHitTesting(false)
                 } else {
@@ -180,7 +180,7 @@ struct LocationView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("电子围栏（本地判断）")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     Toggle("", isOn: $fenceEnabled)
                         .labelsHidden()

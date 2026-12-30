@@ -11,17 +11,17 @@ extension Color {
         UIColor(red: r, green: g, blue: b, alpha: a)
     }
     static let sunset = Color(red: 1.0, green: 0.549, blue: 0.235) // #FF8C3C
-    static let pageBG = adaptive(light: rgb(0.965, 0.960, 0.945), dark: rgb(0.07, 0.08, 0.11))
-    static let ink = adaptive(light: rgb(0.13, 0.16, 0.21), dark: rgb(0.95, 0.96, 0.98))
-    static let cardFill = adaptive(light: rgb(1, 0.985, 0.955, 0.78), dark: rgb(0.15, 0.17, 0.21, 0.72))
-    static let surface = adaptive(light: rgb(1, 1, 1, 0.88), dark: rgb(0.16, 0.18, 0.23, 0.88))
-    static let chipBG = adaptive(light: rgb(0.93, 0.93, 0.94), dark: rgb(0.22, 0.24, 0.29))
-    static let hairline = adaptive(light: rgb(0, 0, 0, 0.05), dark: rgb(1, 1, 1, 0.10))
-    static let cardShadow = adaptive(light: rgb(0.45, 0.40, 0.32, 0.10), dark: rgb(0, 0, 0, 0.35))
-    static let tabBarBG = adaptive(light: rgb(1, 0.99, 0.97, 0.88), dark: rgb(0.10, 0.11, 0.14, 0.88))
-    static let sunsetGlow = adaptive(light: rgb(1.0, 0.549, 0.235, 0.10), dark: rgb(1.0, 0.549, 0.235, 0.16))
-    static let bgTop = adaptive(light: rgb(0.98, 0.975, 0.955), dark: rgb(0.09, 0.10, 0.14))
-    static let bgBottom = adaptive(light: rgb(0.945, 0.940, 0.920), dark: rgb(0.05, 0.06, 0.09))
+    static let pageBG = adaptive(light: rgb(0.965, 0.960, 0.945), dark: rgb(0.11, 0.12, 0.15))
+    static let ink = adaptive(light: rgb(0.13, 0.16, 0.21), dark: rgb(0.92, 0.93, 0.95))
+    static let cardFill = adaptive(light: rgb(1, 0.985, 0.955, 0.78), dark: rgb(0.19, 0.20, 0.24, 0.66))
+    static let surface = adaptive(light: rgb(1, 1, 1, 0.88), dark: rgb(0.20, 0.21, 0.25, 0.86))
+    static let chipBG = adaptive(light: rgb(0.93, 0.93, 0.94), dark: rgb(0.25, 0.26, 0.30))
+    static let hairline = adaptive(light: rgb(0, 0, 0, 0.05), dark: rgb(1, 1, 1, 0.08))
+    static let cardShadow = adaptive(light: rgb(0.45, 0.40, 0.32, 0.10), dark: rgb(0, 0, 0, 0.22))
+    static let tabBarBG = adaptive(light: rgb(1, 0.99, 0.97, 0.88), dark: rgb(0.14, 0.15, 0.18, 0.88))
+    static let sunsetGlow = adaptive(light: rgb(1.0, 0.549, 0.235, 0.10), dark: rgb(1.0, 0.549, 0.235, 0.12))
+    static let bgTop = adaptive(light: rgb(0.98, 0.975, 0.955), dark: rgb(0.13, 0.14, 0.17))
+    static let bgBottom = adaptive(light: rgb(0.945, 0.940, 0.920), dark: rgb(0.09, 0.10, 0.13))
 }
 
 struct AppBackground: View {
@@ -43,7 +43,7 @@ struct AppBackground: View {
 // 旧 SDK（如 Xcode 16.4 / iOS 18.5 SDK）整段不参与编译，
 // 改走毛玻璃材质 + 高光渐变回退，质感尽量贴近，不删视觉。
 struct GlassSurface: ViewModifier {
-    var radius: CGFloat = 22
+    var radius: CGFloat = 20
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         #if compiler(>=6.2)
@@ -73,7 +73,7 @@ struct GlassSurface: ViewModifier {
                     .overlay {
                         shape.fill(
                             LinearGradient(
-                                colors: [Color.white.opacity(0.32),
+                                colors: [Color.white.opacity(0.22),
                                          Color.white.opacity(0.06),
                                          Color.clear,
                                          Color.sunsetGlow],
@@ -85,7 +85,7 @@ struct GlassSurface: ViewModifier {
             .overlay {
                 // 顶边高光线，模拟玻璃边缘折射
                 shape.stroke(
-                    LinearGradient(colors: [Color.white.opacity(0.45), Color.clear],
+                    LinearGradient(colors: [Color.white.opacity(0.32), Color.clear],
                                    startPoint: .top, endPoint: .center),
                     lineWidth: 0.8)
             }
@@ -94,11 +94,11 @@ struct GlassSurface: ViewModifier {
 }
 
 extension View {
-    func glassCard(radius: CGFloat = 22) -> some View { modifier(GlassSurface(radius: radius)) }
+    func glassCard(radius: CGFloat = 20) -> some View { modifier(GlassSurface(radius: radius)) }
 }
 
 struct GlassCard<Content: View>: View {
-    var padding: CGFloat = 16
+    var padding: CGFloat = 14
     @ViewBuilder var content: Content
     var body: some View {
         content
@@ -113,9 +113,9 @@ enum IconSpec {
     static let buttonCircle: CGFloat = 56
     static let cardCircle: CGFloat = 40
     static let navCircle: CGFloat = 34
-    /// 图标与圆底/方框的统一对称关系：图标等比例占框 58%（约五分之三），
-    /// 左右、上下各留 21% 对称留白，图标圆心与框圆心严格重合。
-    static let ratio: CGFloat = 0.58
+    /// 小图标大圆底：图标等比例占框 38%（约三分之一强），
+    /// 左右、上下各留 31% 对称留白，图标圆心与框圆心严格重合。
+    static let ratio: CGFloat = 0.38
     static func glyphSize(for diameter: CGFloat) -> CGFloat { diameter * ratio }
     static func glyphBox(for diameter: CGFloat) -> CGFloat { diameter * ratio }
 }
@@ -129,7 +129,7 @@ struct IconCircle: View {
             Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
             Image(systemName: system)
                 .font(.system(size: IconSpec.glyphSize(for: diameter),
-                              weight: .semibold))
+                              weight: .medium))
                 .foregroundStyle(active ? Color.sunset : Color.ink)
                 .frame(width: IconSpec.glyphBox(for: diameter),
                        height: IconSpec.glyphBox(for: diameter),
@@ -210,7 +210,7 @@ struct WindowIconCircle: View {
         ZStack {
             Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
             CarWindowIcon()
-                .frame(width: IconSpec.glyphBox(for: diameter), height: diameter * 0.48)
+                .frame(width: IconSpec.glyphBox(for: diameter), height: diameter * 0.34)
                 .foregroundStyle(active ? Color.sunset : Color.ink)
         }
         .frame(width: diameter, height: diameter)
@@ -231,7 +231,7 @@ struct RefreshButton: View {
                     ProgressView().controlSize(.small)
                 } else {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: IconSpec.glyphSize(for: IconSpec.cardCircle), weight: .semibold))
+                        .font(.system(size: IconSpec.glyphSize(for: IconSpec.cardCircle), weight: .medium))
                         .foregroundStyle(Color.ink)
                 }
             }
@@ -253,11 +253,11 @@ struct PageScaffold<Content: View>: View {
         ZStack {
             AppBackground()
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 12) {
                     HStack(alignment: .center) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(title)
-                                .font(.title2.weight(.bold))
+                                .font(.title3.weight(.semibold))
                                 .foregroundStyle(Color.ink)
                             if !subtitle.isEmpty {
                                 Text(subtitle)
@@ -271,9 +271,9 @@ struct PageScaffold<Content: View>: View {
                     }
                     content
                 }
-                .padding(.horizontal, 18)
-                .padding(.top, 10)
-                .padding(.bottom, 28)
+                .padding(.horizontal, 16)
+                .padding(.top, 6)
+                .padding(.bottom, 20)
             }
             .refreshable { await store.refresh() }
         }
@@ -290,12 +290,12 @@ struct StatusTag: View {
                 .fill(alert ? Color.sunset : Color.secondary.opacity(0.55))
                 .frame(width: 6, height: 6)
             Text(text)
-                .font(.footnote.weight(.semibold))
+                .font(.caption.weight(.medium))
                 .foregroundStyle(alert ? Color.sunset : Color.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 6)
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
         .background(alert ? Color.sunset.opacity(0.13) : Color.chipBG, in: Capsule())
     }
 }
@@ -305,7 +305,7 @@ struct PendingBadge: View {
         Text("待接入")
             .font(.caption2.weight(.semibold))
             .foregroundStyle(.secondary)
-            .padding(.horizontal, 7)
+            .padding(.horizontal, 5)
             .padding(.vertical, 3)
             .background(Color.chipBG, in: Capsule())
     }
@@ -404,17 +404,19 @@ struct CapsuleAction: View {
     var action: () -> Void = {}
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 4) {
+            HStack(spacing: 3) {
                 Text(title)
-                    .font(.subheadline.weight(.semibold))
+                    .font(pending ? .caption.weight(.semibold)
+                          : .footnote.weight(.semibold))
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
-                if pending { PendingBadge() }
+                    .fixedSize(horizontal: true, vertical: false)
+                if pending { PendingBadge().fixedSize() }
             }
+            .padding(.horizontal, 4)
             .foregroundStyle(pending ? Color.secondary
                              : (active ? Color.white : Color.ink))
             .frame(maxWidth: .infinity)
-            .frame(height: 44)
+            .frame(height: 38)
             .background(pending ? Color.chipBG.opacity(0.6)
                         : (active ? Color.sunset : Color.chipBG),
                         in: Capsule())
@@ -434,17 +436,17 @@ struct GridCard<Icon: View, Actions: View>: View {
     @ViewBuilder var icon: Icon
     @ViewBuilder var actions: Actions
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .center) {
                 Text(title)
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(Color.ink)
                     .lineLimit(1)
                 Spacer()
                 icon
             }
             Text(bigStatus)
-                .font(.title3.weight(.bold))
+                .font(.headline)
                 .foregroundStyle(statusAlert ? Color.sunset : Color.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -456,8 +458,8 @@ struct GridCard<Icon: View, Actions: View>: View {
             Spacer(minLength: 4)
             actions
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, minHeight: 236, maxHeight: .infinity, alignment: .topLeading)
+        .padding(14)
+        .frame(maxWidth: .infinity, minHeight: 196, maxHeight: .infinity, alignment: .topLeading)
         .glassCard()
     }
 }

@@ -63,15 +63,30 @@ struct HomeView: View {
     // 大卡片：车名可改、车图可上传、状态标签实时、三列油量续航总公里
     private var heroCard: some View {
         GlassCard {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 9) {
                 HStack(alignment: .center) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(displayName)
-                            .font(.title3.weight(.bold))
-                            .foregroundStyle(Color.ink)
-                            .lineLimit(1)
+                        Button {
+                            editNameText = displayName
+                            showEditName = true
+                        } label: {
+                            HStack(spacing: 5) {
+                                Text(displayName)
+                                    .font(.subheadline.weight(.semibold))
+                                    .foregroundStyle(Color.ink)
+                                    .lineLimit(1)
+                                Image(systemName: "pencil")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.sunset)
+                                Text("改名")
+                                    .font(.caption2.weight(.semibold))
+                                    .foregroundStyle(Color.sunset)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("修改车辆名称")
                         Text("燃油 SUV · 左右拖动旋转待素材，当前为静态车图")
-                            .font(.caption)
+                            .font(.caption2)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }
@@ -94,7 +109,7 @@ struct HomeView: View {
                 }
                 CarHeroView(locked: s.locked, windowsClosed: s.windowsClosed,
                             engineOn: s.engineOn)
-                    .frame(height: 150)
+                    .frame(height: 128)
                     .frame(maxWidth: .infinity)
                 statusTags
                 Divider().overlay(Color.hairline)
@@ -111,7 +126,7 @@ struct HomeView: View {
     private func metric(value: String, label: String) -> some View {
         VStack(spacing: 3) {
             Text(value)
-                .font(.headline)
+                .font(.subheadline.weight(.semibold))
                 .foregroundStyle(Color.ink)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
@@ -165,7 +180,7 @@ struct HomeView: View {
     private var buttonPanel: some View {
         GlassCard {
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4),
-                      spacing: 18) {
+                      spacing: 12) {
                 homeButton(label: "车锁", active: s.locked == true) {
                     IconCircle(system: s.locked == true ? "lock.fill" : "lock.open.fill",
                                active: s.locked == true,
@@ -226,10 +241,10 @@ struct HomeView: View {
                                         @ViewBuilder icon: () -> Icon,
                                         action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            VStack(spacing: 7) {
+            VStack(spacing: 5) {
                 icon()
                 Text(label)
-                    .font(.footnote.weight(.medium))
+                    .font(.caption.weight(.medium))
                     .foregroundStyle(active ? Color.sunset : Color.ink)
                     .lineLimit(1)
             }
@@ -243,14 +258,14 @@ struct HomeView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("空调温度").font(.headline).foregroundStyle(Color.ink)
+                    Text("空调温度").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     FanIconCircle()
                 }
                 Text(fmt(s.cabinTemp, digits: 1, unit: " °C"))
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(Color.ink)
-                Text("车内温度 · 目标 \(acTemp)°C")
+                Text(s.cabinTemp == nil ? "云端未返回车内温度 · 目标 \(acTemp)°C" : "车内温度 · 目标 \(acTemp)°C")
                     .font(.footnote).foregroundStyle(.secondary)
                 HStack(spacing: 10) {
                     Button { acTemp = max(18, acTemp - 1) } label: {
@@ -261,7 +276,7 @@ struct HomeView: View {
                     }
                     .buttonStyle(.plain)
                     Text("\(acTemp)°C")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                         .frame(maxWidth: .infinity)
                     Button { acTemp = min(30, acTemp + 1) } label: {
                         Image(systemName: "plus")
@@ -286,7 +301,7 @@ struct HomeView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Text("寻车地图").font(.headline).foregroundStyle(Color.ink)
+                    Text("寻车地图").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     IconCircle(system: "mappin.and.ellipse")
                 }
@@ -299,13 +314,13 @@ struct HomeView: View {
                         Marker("车辆", systemImage: "car.fill", coordinate: coord)
                             .tint(Color.sunset)
                     }
-                    .frame(height: 92)
+                    .frame(height: 78)
                     .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                     .allowsHitTesting(false)
                 } else {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .fill(Color.chipBG)
-                        .frame(height: 92)
+                        .frame(height: 78)
                         .overlay {
                             Text("位置未知")
                                 .font(.footnote).foregroundStyle(.secondary)
@@ -365,14 +380,14 @@ struct VehicleStatusView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Text("车辆健康").font(.headline).foregroundStyle(Color.ink)
+                    Text("车辆健康").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     IconCircle(system: warnings.isEmpty
                                ? "checkmark.shield.fill" : "exclamationmark.triangle.fill",
                                active: !warnings.isEmpty)
                 }
                 Text(warnings.isEmpty ? "全部正常" : "\(warnings.count) 项提醒")
-                    .font(.title2.weight(.bold))
+                    .font(.title3.weight(.semibold))
                     .foregroundStyle(warnings.isEmpty ? Color.ink : Color.sunset)
                 if warnings.isEmpty {
                     Text(s.hasData ? "车门、车窗、天窗、胎压均无异常提醒"
@@ -395,7 +410,7 @@ struct VehicleStatusView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("四轮胎压").font(.headline).foregroundStyle(Color.ink)
+                    Text("四轮胎压").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     Text("云端实时").font(.caption).foregroundStyle(.secondary)
                 }
@@ -406,7 +421,7 @@ struct VehicleStatusView: View {
                     Image("CarHero")
                         .resizable().scaledToFit()
                         .frame(maxWidth: .infinity)
-                        .frame(height: 110)
+                        .frame(height: 92)
                     VStack(spacing: 14) {
                         tireCell(1); tireCell(3)
                     }
@@ -438,7 +453,7 @@ struct VehicleStatusView: View {
         GlassCard {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("油量与油耗").font(.headline).foregroundStyle(Color.ink)
+                    Text("油量与油耗").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     IconCircle(system: "fuelpump.fill")
                 }
@@ -474,7 +489,7 @@ struct VehicleStatusView: View {
                                 .font(.footnote).foregroundStyle(.secondary)
                             Spacer()
                             Text("\(fmt(e.liters, digits: 1, unit: " L")) · \(e.manual ? "手动" : "自动识别")")
-                                .font(.footnote.weight(.medium))
+                                .font(.caption.weight(.medium))
                                 .foregroundStyle(Color.ink)
                         }
                     }
@@ -502,12 +517,12 @@ struct VehicleStatusView: View {
                 .animation(.spring(response: 0.6, dampingFraction: 0.85), value: fraction)
             VStack(spacing: 1) {
                 Text(fmt(s.fuelL, digits: 1))
-                    .font(.headline).foregroundStyle(Color.ink)
+                    .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                 Text("升 / \(Int(tankLiters))L")
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
-        .frame(width: 92, height: 92)
+        .frame(width: 80, height: 80)
     }
 
     private func row(_ label: String, _ value: String) -> some View {
@@ -521,7 +536,7 @@ struct VehicleStatusView: View {
     private var infoCard: some View {
         GlassCard {
             VStack(alignment: .leading, spacing: 10) {
-                Text("车辆信息与警告").font(.headline).foregroundStyle(Color.ink)
+                Text("车辆信息与警告").font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                 infoRow("车门", s.doorsClosed.map { $0 ? "四门已关" : "车门未关" },
                         alert: s.doorsClosed == false)
                 infoRow("车窗", s.windowsClosed.map { $0 ? "全关" : "未全关" },
@@ -557,7 +572,7 @@ struct VehicleStatusView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("行程与油耗统计（本地记录）")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                 }
                 Picker("范围", selection: $statsRange) {
@@ -583,7 +598,7 @@ struct VehicleStatusView: View {
 
     private func statCell(_ value: String, _ label: String) -> some View {
         VStack(spacing: 3) {
-            Text(value).font(.headline).foregroundStyle(Color.ink)
+            Text(value).font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                 .lineLimit(1).minimumScaleFactor(0.7)
             Text(label).font(.caption).foregroundStyle(.secondary)
         }

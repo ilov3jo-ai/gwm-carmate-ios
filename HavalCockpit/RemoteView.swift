@@ -45,7 +45,7 @@ struct ControlView: View {
     private var acCard: some View {
         GridCard(title: "空调温度",
                  bigStatus: fmt(s.cabinTemp, digits: 1, unit: " °C"),
-                 subStatus: "车内温度 · 目标 \(acTemp)°C · 点卡进温度控制",
+                 subStatus: s.cabinTemp == nil ? "云端未返回车内温度 · 目标 \(acTemp)°C" : "车内温度 · 目标 \(acTemp)°C · 点卡进温度控制",
                  icon: { FanIconCircle() }) {
             VStack(spacing: 8) {
                 HStack(spacing: 8) {
@@ -183,7 +183,7 @@ struct TemperaturePage: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 16) {
                         HStack(spacing: 8) {
-                            StatusTag(text: "车内 \(fmt(s.cabinTemp, digits: 1, unit: "°C"))")
+                            StatusTag(text: s.cabinTemp == nil ? "车内温度云端未返回" : "车内 \(fmt(s.cabinTemp, digits: 1, unit: "°C"))")
                             StatusTag(text: s.engineOn.map { $0 ? "发动机已启动" : "发动机已熄火" }
                                       ?? "发动机状态未知",
                                       alert: s.engineOn == true)
@@ -229,7 +229,7 @@ struct TemperaturePage: View {
                         .position(x: w / 2, y: h * 0.90)
                 }
             }
-            .frame(height: 430)
+            .frame(height: 360)
         }
     }
 
@@ -237,15 +237,15 @@ struct TemperaturePage: View {
     private func switchChip(title: String, system: String) -> some View {
         VStack(spacing: 3) {
             Image(systemName: system)
-                .font(.system(size: 28, weight: .semibold))
-                .frame(width: 36, height: 36, alignment: .center)
+                .font(.system(size: 20, weight: .medium))
+                .frame(width: 30, height: 30, alignment: .center)
                 .foregroundStyle(.secondary)
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
             PendingBadge()
         }
-        .frame(width: 92, height: 76)
+        .frame(width: 84, height: 68)
         .background(Color.surface.opacity(0.92),
                     in: RoundedRectangle(cornerRadius: 18, style: .continuous))
         .overlay {
@@ -258,7 +258,7 @@ struct TemperaturePage: View {
 
     private var tempCard: some View {
         GlassCard {
-            VStack(spacing: 16) {
+            VStack(spacing: 12) {
                 HStack {
                     Button { temp = max(18, temp - 1) } label: {
                         Image(systemName: "minus")
@@ -270,7 +270,7 @@ struct TemperaturePage: View {
                     Spacer()
                     VStack(spacing: 2) {
                         Text("\(temp)°")
-                            .font(.system(size: 44, weight: .bold, design: .rounded))
+                            .font(.system(size: 36, weight: .semibold, design: .rounded))
                             .foregroundStyle(Color.ink)
                         Text("设置温度")
                             .font(.footnote).foregroundStyle(.secondary)

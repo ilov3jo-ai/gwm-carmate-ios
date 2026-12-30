@@ -23,7 +23,7 @@ struct ProfileView: View {
                 showLogoutConfirm = true
             } label: {
                 Text("退出登录")
-                    .font(.headline)
+                    .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.red)
                     .frame(maxWidth: .infinity)
                     .frame(height: ButtonSize.primary)
@@ -53,7 +53,7 @@ struct ProfileView: View {
                 IconCircle(system: "person.fill", diameter: IconSpec.buttonCircle)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("CarMate 账号")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Text(store.phoneMasked.isEmpty ? "已登录" : store.phoneMasked)
                         .font(.footnote).foregroundStyle(.secondary)
                 }
@@ -70,7 +70,7 @@ struct ProfileView: View {
                     IconCircle(system: "car.fill", diameter: IconSpec.buttonCircle)
                     VStack(alignment: .leading, spacing: 3) {
                         Text(displayName)
-                            .font(.headline).foregroundStyle(Color.ink)
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                             .lineLimit(1)
                         Text(store.status.vinMasked.isEmpty
                              ? "当前车辆" : "当前车辆 · \(store.status.vinMasked)")
@@ -98,7 +98,7 @@ struct ProfileView: View {
                                 }
                             }
                             .padding(.horizontal, 14)
-                            .frame(height: 48)
+                            .frame(height: 44)
                             .background(Color.chipBG,
                                         in: RoundedRectangle(cornerRadius: 14,
                                                              style: .continuous))
@@ -115,7 +115,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Text("记录设置（本地）")
-                        .font(.headline).foregroundStyle(Color.ink)
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.ink)
                     Spacer()
                     Toggle("", isOn: $store.recordingEnabled)
                         .labelsHidden()
@@ -170,7 +170,7 @@ struct ProfileView: View {
                     .font(.footnote).foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            .frame(height: 54)
+             .frame(height: 44)
         }
         .buttonStyle(.plain)
     }

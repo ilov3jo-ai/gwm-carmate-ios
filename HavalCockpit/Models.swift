@@ -179,7 +179,27 @@ enum VehicleStatusParser {
         status.batteryPercent = num(vs["remainelectricpercent"])
         status.mileage = num(vs["mileage"])
         status.avgFuel = num(vs["avgfuelconse"])
-        status.cabinTemp = num(first(vs["cbntemp"], vs["incartemperature"]))
+        // 车内温度：先查已知字段，再递归找嵌套对象（如空调子对象）里的
+        // 温度字段；哨兵值（255/-999 等）和超范围值一律丢弃，拿不到就 nil，
+        // 界面如实显示“云端未返回”，绝不编造。
+        func validTemp(_ v: Any?) -> Double? {
+            guard let x = num(v), x >= -40, x <= 60 else { return nil }
+            return x
+        }
+        func findTemp(_ dict: [String: Any], depth: Int) -> Double? {
+            let keys = ["cbntemp", "incartemperature", "cabintemp",
+                        "cabintemperature", "intemperature", "inner temp"]
+            for k in keys { if let x = validTemp(dict[k]) { return x } }
+            guard depth < 4 else { return nil }
+            for (k, v) in dict {
+                if let sub = v as? [String: Any] {
+                    if k.contains("temp"), let x = validTemp(sub["value"]) { return x }
+                    if let x = findTemp(sub, depth: depth + 1) { return x }
+                }
+            }
+            return nil
+        }
+        status.cabinTemp = findTemp(vs, depth: 0) ?? findTemp(data, depth: 0)
         if let e = str(vs["enginests"]) { status.engineOn = (e == "1" || e == "2") }
         status.gear = str(first(vs["hcugearsts"], vs["gearsts"]))
 
