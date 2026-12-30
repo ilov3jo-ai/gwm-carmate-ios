@@ -36,11 +36,17 @@ struct AppBackground: View {
     }
 }
 
-// MARK: - 液态玻璃卡片（iOS 26 glassEffect，低版本回退毛玻璃）
+// MARK: - 液态玻璃卡片
+// glassEffect 是 iOS 26 SDK（Xcode 26 / Swift 6.2+）才有的符号，
+// #available 只是运行时检查，旧 SDK 编译期不认识它，会直接报错。
+// 所以用编译器版本做条件编译：新 SDK 编译出真液态玻璃，
+// 旧 SDK（如 Xcode 16.4 / iOS 18.5 SDK）整段不参与编译，
+// 改走毛玻璃材质 + 高光渐变回退，质感尽量贴近，不删视觉。
 struct GlassSurface: ViewModifier {
     var radius: CGFloat = 22
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
             content
                 .background { shape.fill(Color.cardFill) }
@@ -48,14 +54,42 @@ struct GlassSurface: ViewModifier {
                 .overlay { shape.stroke(Color.hairline, lineWidth: 0.7) }
                 .shadow(color: Color.cardShadow, radius: 14, x: 0, y: 6)
         } else {
-            content
-                .background {
-                    shape.fill(.ultraThinMaterial)
-                        .overlay { shape.fill(Color.cardFill) }
-                }
-                .overlay { shape.stroke(Color.hairline, lineWidth: 0.7) }
-                .shadow(color: Color.cardShadow, radius: 14, x: 0, y: 6)
+            materialGlass(content, shape: shape)
         }
+        #else
+        materialGlass(content, shape: shape)
+        #endif
+    }
+
+    /// 毛玻璃回退：ultraThinMaterial 模糊 + 暖白/深灰填充 +
+    /// 顶部镜面高光渐变 + 底部极淡落日橙反光 + 发丝描边，
+    /// 模拟液态玻璃的透光与边缘高光，深浅模式都成立。
+    @ViewBuilder
+    private func materialGlass(_ content: Content, shape: RoundedRectangle) -> some View {
+        content
+            .background {
+                shape.fill(.ultraThinMaterial)
+                    .overlay { shape.fill(Color.cardFill) }
+                    .overlay {
+                        shape.fill(
+                            LinearGradient(
+                                colors: [Color.white.opacity(0.32),
+                                         Color.white.opacity(0.06),
+                                         Color.clear,
+                                         Color.sunsetGlow],
+                                startPoint: .top, endPoint: .bottom)
+                        )
+                    }
+            }
+            .overlay { shape.stroke(Color.hairline, lineWidth: 0.7) }
+            .overlay {
+                // 顶边高光线，模拟玻璃边缘折射
+                shape.stroke(
+                    LinearGradient(colors: [Color.white.opacity(0.45), Color.clear],
+                                   startPoint: .top, endPoint: .center),
+                    lineWidth: 0.8)
+            }
+            .shadow(color: Color.cardShadow, radius: 14, x: 0, y: 6)
     }
 }
 
