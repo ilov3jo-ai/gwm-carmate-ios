@@ -50,6 +50,21 @@ enum KeychainStore {
     @Published var message: String?
     @Published var trips: [Trip] = []
     @Published var fuels: [FuelRecord] = []
+    /// 本地轨迹/油耗记录点（定时快照位置/油量/里程，只存本机）。
+    @Published var records: [TrackPoint] = LocalRecorder.load()
+    /// 记录开关与间隔（分钟），持久化到 UserDefaults，默认开、5 分钟。
+    @Published var recordingEnabled: Bool =
+        UserDefaults.standard.object(forKey: "carmate.recording") as? Bool ?? true {
+        didSet { UserDefaults.standard.set(recordingEnabled, forKey: "carmate.recording")
+                 restartRecorder() }
+    }
+    @Published var recordIntervalMinutes: Int =
+        UserDefaults.standard.object(forKey: "carmate.recordInterval") as? Int ?? 5 {
+        didSet { UserDefaults.standard.set(recordIntervalMinutes,
+                                           forKey: "carmate.recordInterval")
+                 restartRecorder() }
+    }
+    private var recorderTask: Task<Void, Never>?
 
     private let client: GWMClient
 
@@ -65,7 +80,7 @@ enum KeychainStore {
             DispatchQueue.main.async { self?.syncFromSession(session) }
         }
         syncFromSession(restored)
-        if isLoggedIn { Task { await refresh() } }
+        if isLoggedIn { Task { await refresh() }; restartRecorder() }
     }
 
     private func syncFromSession(_ s: GWMSession) {
@@ -114,6 +129,7 @@ enum KeychainStore {
             throw GWMError.schema("账号下没有车辆：请先在官方 App 登录并绑定车辆，再回来登录")
         }
         await refreshInternal()
+        restartRecorder()
     }
 
     func logout() {
@@ -124,6 +140,7 @@ enum KeychainStore {
         trips = []; fuels = []
         vehicles = []; selectedVin = nil; phoneMasked = ""
         isLoggedIn = false
+        recorderTask?.cancel(); recorderTask = nil
     }
 
     // MARK: 车况
@@ -142,6 +159,7 @@ enum KeychainStore {
             var next = status
             VehicleStatusParser.parse(data, into: &next)
             status = next
+            recordSnapshot()
         } catch {
             // 会话过期尝试恢复一次
             do {
@@ -150,6 +168,7 @@ enum KeychainStore {
                 var next = status
                 VehicleStatusParser.parse(data, into: &next)
                 status = next
+            recordSnapshot()
             } catch {
                 message = error.localizedDescription
             }
@@ -159,13 +178,13 @@ enum KeychainStore {
     // MARK: 远控
 
     /// 界面动作名 → controlType + cmdBody
-    static func command(for action: String) -> (String, [(String, JVal)]?)? {
+    static func command(for action: String, temperature: Int = 24) -> (String, [(String, JVal)]?)? {
         switch action {
         case "闭锁": return ("VEHICLE_LOCK", nil)
         case "解锁": return ("VEHICLE_UNLOCK", nil)
         case "空调": return ("AIR_CONDITIONER_START",
                              [("allowStartEng", .int(1)), ("operationTime", .int(15 * 60)),
-                              ("temperature", .int(24))])
+                              ("temperature", .int(min(max(temperature, 16), 32)))])
         case "关空调": return ("AIR_CONDITIONER_STOP", nil)
         case "关窗": return ("WINDOW_CLOSE",
                              [("leftFront", .int(0)), ("leftBack", .int(0)),
@@ -180,8 +199,9 @@ enum KeychainStore {
         }
     }
 
-    func remote(_ action: String) async {
-        guard let vin = selectedVin, let (type, body) = Self.command(for: action) else {
+    func remote(_ action: String, temperature: Int = 24) async {
+        guard let vin = selectedVin,
+              let (type, body) = Self.command(for: action, temperature: temperature) else {
             message = "未选择车辆或不支持的指令"
             return
         }
@@ -190,12 +210,59 @@ enum KeychainStore {
         defer { isBusy = false }
         do {
             _ = try await client.sendCommand(vin: vin, controlType: type, cmdBody: body)
-            message = "\(action)指令已下发，车辆执行通常需 5–15 秒"
+            message = action == "空调"
+                ? "空调指令已下发（\(min(max(temperature, 16), 32))℃），车辆执行通常需 5–15 秒"
+                : "\(action)指令已下发，车辆执行通常需 5–15 秒"
             try? await Task.sleep(nanoseconds: 6_000_000_000)
             await refreshInternal()
         } catch {
             message = error.localizedDescription
         }
+    }
+
+    // MARK: 本地轨迹/油耗记录
+
+    /// 定时记录：App 打开且已登录时，按间隔拉一次云端状态并存点。
+    /// iOS 后台限制下 App 关掉就停记，不假装全天候；间隔越短越耗电、
+    /// 越容易和官方 App 互相踢下线，默认 5 分钟。
+    func restartRecorder() {
+        recorderTask?.cancel()
+        guard recordingEnabled, isLoggedIn else { recorderTask = nil; return }
+        let minutes = max(1, recordIntervalMinutes)
+        recorderTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(minutes * 60))
+                guard !Task.isCancelled, let self, self.isLoggedIn else { return }
+                await self.refreshInternal()
+            }
+        }
+    }
+
+    /// 把当前云端快照存成一个记录点；1 分钟内数值没变不重复存。
+    func recordSnapshot() {
+        guard recordingEnabled, status.hasData,
+              status.latitude != nil || status.fuelL != nil || status.mileage != nil
+        else { return }
+        let point = TrackPoint(date: Date(), latitude: status.latitude,
+                               longitude: status.longitude, fuelL: status.fuelL,
+                               mileage: status.mileage, engineOn: status.engineOn)
+        if let last = records.last,
+           point.date.timeIntervalSince(last.date) < 60,
+           last.latitude == point.latitude, last.longitude == point.longitude,
+           last.fuelL == point.fuelL, last.mileage == point.mileage {
+            return
+        }
+        records.append(point)
+        if records.count > LocalRecorder.maxPoints {
+            records.removeFirst(records.count - LocalRecorder.maxPoints)
+        }
+        LocalRecorder.save(records)
+    }
+
+    /// 清空本地记录（轨迹和油耗账一起清，云端数据不受影响）。
+    func clearRecords() {
+        records = []
+        LocalRecorder.save(records)
     }
 
     static func maskPhone(_ p: String) -> String {

@@ -2,26 +2,35 @@ import SwiftUI
 
 struct RootView: View {
     @EnvironmentObject var store: VehicleStore
+    @State private var tab = 0
+
     var body: some View {
         Group {
             if store.isLoggedIn {
-                TabView {
-                    StatusView().tabItem { Label("车况", systemImage: "car.fill") }
-                    RemoteView().tabItem { Label("远控", systemImage: "key.fill") }
-                    JourneyView().tabItem { Label("行程", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }
-                    FuelView().tabItem { Label("油耗", systemImage: "fuelpump.fill") }
-                    ProfileView().tabItem { Label("我的", systemImage: "person.fill") }
+                TabView(selection: $tab) {
+                    HomeView()
+                        .tabItem { Label("主页", systemImage: "house.fill") }
+                        .tag(0)
+                    ControlView()
+                        .tabItem { Label("控车", systemImage: "slider.horizontal.3") }
+                        .tag(1)
+                    VehicleStatusView()
+                        .tabItem { Label("车况", systemImage: "car.fill") }
+                        .tag(2)
+                    LocationView()
+                        .tabItem { Label("位置", systemImage: "mappin.and.ellipse") }
+                        .tag(3)
+                    ProfileView()
+                        .tabItem { Label("我的", systemImage: "person.fill") }
+                        .tag(4)
                 }
-                // 底部浅色栏，选中落日橙
                 .tint(Color.sunset)
-                .toolbarBackground(Color.white.opacity(0.88), for: .tabBar)
+                .toolbarBackground(Color.tabBarBG, for: .tabBar)
                 .toolbarBackground(.visible, for: .tabBar)
             } else {
                 LoginView()
             }
         }
-        // 深浅模式都保持轻盈浅色
-        .preferredColorScheme(.light)
         .alert("提示", isPresented: Binding(get: { store.message != nil },
                                            set: { if !$0 { store.message = nil } })) {
             Button("好", role: .cancel) { store.message = nil }
@@ -42,23 +51,11 @@ struct LoginView: View {
             AppBackground()
             ScrollView {
                 VStack(spacing: 22) {
-                    // 顶部浅色车辆场景
-                    ZStack {
-                        SunsetScene()
-                        CarSilhouette()
-                            .frame(height: 104)
-                            .padding(.horizontal, 44)
-                            .padding(.bottom, 18)
+                    GlassCard {
+                        CarHeroView()
+                            .frame(height: 130)
+                            .frame(maxWidth: .infinity)
                     }
-                    .frame(height: 176)
-                    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 26, style: .continuous)
-                            .stroke(Color.black.opacity(0.05), lineWidth: 0.7)
-                    }
-                    .shadow(color: Color(red: 0.35, green: 0.45, blue: 0.60).opacity(0.12),
-                            radius: 16, x: 0, y: 8)
-
                     VStack(spacing: 6) {
                         Text("CarMate")
                             .font(.system(size: 32, weight: .bold, design: .rounded))
@@ -67,7 +64,6 @@ struct LoginView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
-
                     VStack(spacing: 12) {
                         field(icon: "iphone", hint: "手机号", text: $phone,
                               keyboard: .phonePad, content: .telephoneNumber)
@@ -79,12 +75,12 @@ struct LoginView: View {
                             }
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(Color.sunset)
-                            .frame(width: 104, height: 52)
-                            .background(Color.white.opacity(0.85),
+                            .frame(width: 104, height: ButtonSize.field)
+                            .background(Color.surface,
                                         in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                             .overlay {
                                 RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                    .stroke(Color.black.opacity(0.05), lineWidth: 0.7)
+                                    .stroke(Color.hairline, lineWidth: 0.7)
                             }
                             .disabled(countdown > 0 || sending || store.isBusy
                                       || phone.filter(\.isNumber).count != 11)
@@ -104,7 +100,7 @@ struct LoginView: View {
                             }
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 54)
+                            .frame(height: ButtonSize.primary)
                             .background(
                                 LinearGradient(colors: [Color.sunset,
                                                         Color(red: 0.98, green: 0.45, blue: 0.18)],
@@ -116,8 +112,7 @@ struct LoginView: View {
                         .disabled(store.isBusy || code.isEmpty)
                         .opacity(store.isBusy || code.isEmpty ? 0.55 : 1)
                     }
-
-                    Text("账号仅保存在本机 · 与官方 App 同时登录可能互相顶号")
+                    Text("包内不带车辆信息，登录后拉取 · 账号仅保存在本机 · 与官方 App 同时登录可能互相顶号")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
@@ -147,15 +142,14 @@ struct LoginView: View {
                 .foregroundStyle(Color.ink)
         }
         .padding(.horizontal, 14)
-        .frame(height: 52)
-        .background(Color.white.opacity(0.88),
+        .frame(height: ButtonSize.field)
+        .background(Color.surface,
                     in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(Color.black.opacity(0.05), lineWidth: 0.7)
+                .stroke(Color.hairline, lineWidth: 0.7)
         }
-        .shadow(color: Color(red: 0.35, green: 0.45, blue: 0.60).opacity(0.07),
-                radius: 8, x: 0, y: 3)
+        .shadow(color: Color.cardShadow, radius: 8, x: 0, y: 3)
     }
 
     private func sendCode() async {

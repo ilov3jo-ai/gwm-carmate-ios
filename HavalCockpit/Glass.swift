@@ -1,255 +1,422 @@
 import SwiftUI
+import UIKit
 
-/// CarMate 统一视觉令牌：轻盈浅色为主，落日橙只做选中与点缀。
+// MARK: - 统一视觉令牌（整 App 一套，深浅跟随系统）
+// 落日橙只表示：开启 / 选中 / 提醒。关闭、未生效一律浅灰，颜色含义不混淆。
 extension Color {
-    /// 落日橙 #FF8C3C，仅用于选中态、主按钮和小面积点缀
-    static let sunset = Color(red: 1.0, green: 0.549, blue: 0.235)
-    /// 近白浅灰蓝页面底
-    static let pageBG = Color(red: 0.965, green: 0.975, blue: 0.985)
-    /// 深灰蓝正文色，浅底上不用纯黑
-    static let ink = Color(red: 0.13, green: 0.16, blue: 0.21)
+    private static func adaptive(light: UIColor, dark: UIColor) -> Color {
+        Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? dark : light })
+    }
+    private static func rgb(_ r: Double, _ g: Double, _ b: Double, _ a: Double = 1) -> UIColor {
+        UIColor(red: r, green: g, blue: b, alpha: a)
+    }
+    static let sunset = Color(red: 1.0, green: 0.549, blue: 0.235) // #FF8C3C
+    static let pageBG = adaptive(light: rgb(0.965, 0.960, 0.945), dark: rgb(0.07, 0.08, 0.11))
+    static let ink = adaptive(light: rgb(0.13, 0.16, 0.21), dark: rgb(0.95, 0.96, 0.98))
+    static let cardFill = adaptive(light: rgb(1, 0.985, 0.955, 0.78), dark: rgb(0.15, 0.17, 0.21, 0.72))
+    static let surface = adaptive(light: rgb(1, 1, 1, 0.88), dark: rgb(0.16, 0.18, 0.23, 0.88))
+    static let chipBG = adaptive(light: rgb(0.93, 0.93, 0.94), dark: rgb(0.22, 0.24, 0.29))
+    static let hairline = adaptive(light: rgb(0, 0, 0, 0.05), dark: rgb(1, 1, 1, 0.10))
+    static let cardShadow = adaptive(light: rgb(0.45, 0.40, 0.32, 0.10), dark: rgb(0, 0, 0, 0.35))
+    static let tabBarBG = adaptive(light: rgb(1, 0.99, 0.97, 0.88), dark: rgb(0.10, 0.11, 0.14, 0.88))
+    static let sunsetGlow = adaptive(light: rgb(1.0, 0.549, 0.235, 0.10), dark: rgb(1.0, 0.549, 0.235, 0.16))
+    static let bgTop = adaptive(light: rgb(0.98, 0.975, 0.955), dark: rgb(0.09, 0.10, 0.14))
+    static let bgBottom = adaptive(light: rgb(0.945, 0.940, 0.920), dark: rgb(0.05, 0.06, 0.09))
 }
 
-/// 全页背景：近白浅灰蓝 + 顶部一抹极淡的暖光，深浅模式都保持轻盈。
 struct AppBackground: View {
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color(red: 0.975, green: 0.985, blue: 1.0),
-                         Color.pageBG,
-                         Color(red: 0.945, green: 0.960, blue: 0.980)],
-                startPoint: .top, endPoint: .bottom)
-            RadialGradient(
-                colors: [Color.sunset.opacity(0.10), .clear],
-                center: .top, startRadius: 0, endRadius: 380)
+            LinearGradient(colors: [Color.bgTop, Color.pageBG, Color.bgBottom],
+                           startPoint: .top, endPoint: .bottom)
+            RadialGradient(colors: [Color.sunsetGlow, .clear],
+                           center: .top, startRadius: 0, endRadius: 380)
         }
         .ignoresSafeArea()
     }
 }
 
-/// 浅色玻璃卡片：白底半透明、统一圆角 22、极细边框、柔和投影。
+// MARK: - 液态玻璃卡片（iOS 26 glassEffect，低版本回退毛玻璃）
+struct GlassSurface: ViewModifier {
+    var radius: CGFloat = 22
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        if #available(iOS 26.0, *) {
+            content
+                .background { shape.fill(Color.cardFill) }
+                .glassEffect(.regular, in: shape)
+                .overlay { shape.stroke(Color.hairline, lineWidth: 0.7) }
+                .shadow(color: Color.cardShadow, radius: 14, x: 0, y: 6)
+        } else {
+            content
+                .background {
+                    shape.fill(.ultraThinMaterial)
+                        .overlay { shape.fill(Color.cardFill) }
+                }
+                .overlay { shape.stroke(Color.hairline, lineWidth: 0.7) }
+                .shadow(color: Color.cardShadow, radius: 14, x: 0, y: 6)
+        }
+    }
+}
+
+extension View {
+    func glassCard(radius: CGFloat = 22) -> some View { modifier(GlassSurface(radius: radius)) }
+}
+
 struct GlassCard<Content: View>: View {
+    var padding: CGFloat = 16
     @ViewBuilder var content: Content
     var body: some View {
         content
-            .padding(16)
+            .padding(padding)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .fill(.ultraThinMaterial)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 22, style: .continuous)
-                            .fill(Color.white.opacity(0.72))
-                    }
-            }
-            .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(Color.black.opacity(0.05), lineWidth: 0.7)
-            }
-            .shadow(color: Color(red: 0.35, green: 0.45, blue: 0.60).opacity(0.10),
-                    radius: 14, x: 0, y: 6)
+            .glassCard()
     }
 }
 
-/// 页头：标题收小，层级靠字重和灰度拉开，大面积留白。
-struct PageHeader: View {
-    var eyebrow: String
-    var title: String
-    var subtitle: String
+// MARK: - 统一图标（全 App 同一规格：圆底 + 居中图标）
+enum IconSpec {
+    static let buttonCircle: CGFloat = 56
+    static let cardCircle: CGFloat = 40
+    static let navCircle: CGFloat = 34
+    static let iconSize: CGFloat = 20
+}
+
+struct IconCircle: View {
+    var system: String
+    var active: Bool = false
+    var diameter: CGFloat = IconSpec.cardCircle
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
-            Text(eyebrow)
-                .font(.caption2.weight(.semibold))
-                .tracking(1.2)
-                .foregroundStyle(Color.sunset)
-            Text(title)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(Color.ink)
-            if !subtitle.isEmpty {
-                Text(subtitle)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+        ZStack {
+            Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
+            Image(systemName: system)
+                .font(.system(size: IconSpec.iconSize * diameter / IconSpec.cardCircle,
+                              weight: .semibold))
+                .foregroundStyle(active ? Color.sunset : Color.ink)
+        }
+        .frame(width: diameter, height: diameter)
+    }
+}
+
+/// 空调四叶风扇图标：主页与控车共用同一画法（X 形四瓣）。
+struct FanIcon: View {
+    var color: Color = Color.ink
+    var body: some View {
+        GeometryReader { geo in
+            let s = min(geo.size.width, geo.size.height)
+            ZStack {
+                ForEach(0..<4, id: \.self) { i in
+                    Ellipse()
+                        .fill(color)
+                        .frame(width: s * 0.34, height: s * 0.52)
+                        .offset(y: -s * 0.24)
+                        .rotationEffect(.degrees(Double(i) * 90 + 45))
+                }
+                Circle().fill(color).frame(width: s * 0.16, height: s * 0.16)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+        }
+    }
+}
+
+struct FanIconCircle: View {
+    var active: Bool = false
+    var diameter: CGFloat = IconSpec.cardCircle
+    var body: some View {
+        ZStack {
+            Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
+            FanIcon(color: active ? Color.sunset : Color.ink)
+                .frame(width: diameter * 0.5, height: diameter * 0.5)
+        }
+        .frame(width: diameter, height: diameter)
+    }
+}
+
+/// 车窗图标（自绘梯形侧窗，全 App 共用）。
+struct CarWindowIcon: View {
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width, h = geo.size.height
+            let outline = Path { p in
+                p.move(to: CGPoint(x: w * 0.10, y: h * 0.92))
+                p.addQuadCurve(to: CGPoint(x: w * 0.30, y: h * 0.10),
+                               control: CGPoint(x: w * 0.16, y: h * 0.42))
+                p.addLine(to: CGPoint(x: w * 0.76, y: h * 0.10))
+                p.addQuadCurve(to: CGPoint(x: w * 0.94, y: h * 0.92),
+                               control: CGPoint(x: w * 0.88, y: h * 0.48))
+                p.closeSubpath()
+            }
+            ZStack {
+                outline.fill(.foreground.opacity(0.14))
+                outline.stroke(.foreground,
+                               style: StrokeStyle(lineWidth: max(1.4, w * 0.07),
+                                                  lineCap: .round, lineJoin: .round))
+                Path { p in
+                    p.move(to: CGPoint(x: w * 0.57, y: h * 0.12))
+                    p.addLine(to: CGPoint(x: w * 0.57, y: h * 0.90))
+                }
+                .stroke(.foreground.opacity(0.75),
+                        style: StrokeStyle(lineWidth: max(1.0, w * 0.045), lineCap: .round))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
-/// 状态胶囊：白色半透明底 + 深色字，浮在浅色场景上。
-struct StatusCapsule: View {
-    var icon: String
-    var text: String
+struct WindowIconCircle: View {
+    var active: Bool = false
+    var diameter: CGFloat = IconSpec.cardCircle
     var body: some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon)
-                .font(.caption.weight(.semibold))
-                .foregroundStyle(Color.sunset)
+        ZStack {
+            Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
+            CarWindowIcon()
+                .frame(width: diameter * 0.52, height: diameter * 0.42)
+                .foregroundStyle(active ? Color.sunset : Color.ink)
+        }
+        .frame(width: diameter, height: diameter)
+    }
+}
+
+// MARK: - 全页统一刷新按钮
+struct RefreshButton: View {
+    @EnvironmentObject var store: VehicleStore
+    var body: some View {
+        Button {
+            Task { await store.refresh() }
+        } label: {
+            ZStack {
+                Circle().fill(Color.surface)
+                Circle().stroke(Color.hairline, lineWidth: 0.7)
+                if store.isBusy {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(Color.ink)
+                }
+            }
+            .frame(width: 40, height: 40)
+            .shadow(color: Color.cardShadow, radius: 6, x: 0, y: 3)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("刷新车辆状态")
+    }
+}
+
+// MARK: - 页面骨架（五页同一页头/边距/刷新位置，不割裂）
+struct PageScaffold<Content: View>: View {
+    @EnvironmentObject var store: VehicleStore
+    var title: String
+    var subtitle: String = ""
+    @ViewBuilder var content: Content
+    var body: some View {
+        ZStack {
+            AppBackground()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 16) {
+                    HStack(alignment: .center) {
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(title)
+                                .font(.title2.weight(.bold))
+                                .foregroundStyle(Color.ink)
+                            if !subtitle.isEmpty {
+                                Text(subtitle)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(2)
+                            }
+                        }
+                        Spacer()
+                        RefreshButton()
+                    }
+                    content
+                }
+                .padding(.horizontal, 18)
+                .padding(.top, 10)
+                .padding(.bottom, 28)
+            }
+            .refreshable { await store.refresh() }
+        }
+    }
+}
+
+/// 状态标签：异常/开启落日橙，正常安静灰。文字不遮挡。
+struct StatusTag: View {
+    var text: String
+    var alert: Bool = false
+    var body: some View {
+        HStack(spacing: 5) {
+            Circle()
+                .fill(alert ? Color.sunset : Color.secondary.opacity(0.55))
+                .frame(width: 6, height: 6)
             Text(text)
                 .font(.footnote.weight(.semibold))
-                .foregroundStyle(Color.ink)
+                .foregroundStyle(alert ? Color.sunset : Color.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 12)
-        .padding(.vertical, 7)
-        .background(Color.white.opacity(0.88), in: Capsule())
-        .overlay { Capsule().stroke(Color.black.opacity(0.05), lineWidth: 0.7) }
-        .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 3)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(alert ? Color.sunset.opacity(0.13) : Color.chipBG, in: Capsule())
     }
 }
 
-/// 浅色场景：淡蓝天 + 柔和暖阳 + 浅灰蓝远山 + 近白地面，纯 SwiftUI 绘制。
-struct SunsetScene: View {
+struct PendingBadge: View {
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            ZStack {
-                LinearGradient(
-                    colors: [Color(red: 0.88, green: 0.93, blue: 0.99),
-                             Color(red: 0.96, green: 0.96, blue: 0.98),
-                             Color(red: 1.0, green: 0.95, blue: 0.89)],
-                    startPoint: .top, endPoint: .bottom)
-                // 柔和暖阳，只做一抹点缀
-                Circle()
-                    .fill(RadialGradient(
-                        colors: [Color(red: 1.0, green: 0.82, blue: 0.58).opacity(0.95),
-                                 Color.sunset.opacity(0.0)],
-                        center: .center, startRadius: 0, endRadius: h * 0.42))
-                    .frame(width: h * 0.84, height: h * 0.84)
-                    .position(x: w * 0.78, y: h * 0.34)
-                Circle()
-                    .fill(Color.white.opacity(0.9))
-                    .frame(width: h * 0.20, height: h * 0.20)
-                    .position(x: w * 0.78, y: h * 0.34)
-                // 远山，浅灰蓝
-                Path { p in
-                    p.move(to: CGPoint(x: 0, y: h * 0.76))
-                    p.addLine(to: CGPoint(x: w * 0.22, y: h * 0.54))
-                    p.addLine(to: CGPoint(x: w * 0.42, y: h * 0.70))
-                    p.addLine(to: CGPoint(x: w * 0.62, y: h * 0.50))
-                    p.addLine(to: CGPoint(x: w * 0.82, y: h * 0.68))
-                    p.addLine(to: CGPoint(x: w, y: h * 0.58))
-                    p.addLine(to: CGPoint(x: w, y: h))
-                    p.addLine(to: CGPoint(x: 0, y: h))
-                    p.closeSubpath()
+        Text("待接入")
+            .font(.caption2.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 7)
+            .padding(.vertical, 3)
+            .background(Color.chipBG, in: Capsule())
+    }
+}
+
+enum ButtonSize {
+    static let primary: CGFloat = 56
+    static let field: CGFloat = 52
+}
+
+func syncText(_ raw: String) -> String {
+    let trimmed = raw.trimmingCharacters(in: .whitespaces)
+    if trimmed.isEmpty || trimmed == "尚未同步" { return "尚未同步" }
+    var date: Date?
+    if let ts = Double(trimmed), ts > 1_000_000_000 {
+        date = Date(timeIntervalSince1970: ts > 1e12 ? ts / 1000 : ts)
+    } else {
+        for f in ["yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy/MM/dd HH:mm:ss"] {
+            let df = DateFormatter()
+            df.dateFormat = f
+            df.locale = Locale(identifier: "zh_CN")
+            if let d = df.date(from: trimmed) { date = d; break }
+        }
+    }
+    guard let date else { return "同步于 \(trimmed)" }
+    let mins = Int(Date().timeIntervalSince(date) / 60)
+    if mins < 1 { return "刚刚同步" }
+    if mins < 60 { return "\(mins) 分钟前同步" }
+    if mins < 60 * 24 { return "\(mins / 60) 小时前同步" }
+    let df = DateFormatter()
+    df.dateFormat = "M月d日 HH:mm"
+    df.locale = Locale(identifier: "zh_CN")
+    return "同步于 \(df.string(from: date))"
+}
+
+func fmt(_ v: Double?, digits: Int = 0, unit: String = "") -> String {
+    guard let v, v.isFinite else { return "--" }
+    return String(format: "%.\(digits)f", v) + unit
+}
+
+// MARK: - 远程二次确认（所有远控统一）
+struct PendingRemote: Identifiable {
+    let id = UUID()
+    var action: String
+    var title: String
+    var message: String
+    var confirmTitle: String
+    var temperature: Int = 24
+    var destructive: Bool = false
+
+    static func make(_ action: String, detail: String, temperature: Int = 24) -> PendingRemote {
+        PendingRemote(action: action,
+                      title: "确认\(action)？",
+                      message: detail + "。指令下发后车辆执行通常需 5–15 秒。",
+                      confirmTitle: "确认\(action)",
+                      temperature: temperature,
+                      destructive: action == "解锁")
+    }
+}
+
+struct RemoteConfirm: ViewModifier {
+    @EnvironmentObject var store: VehicleStore
+    @Binding var pending: PendingRemote?
+    func body(content: Content) -> some View {
+        content.confirmationDialog(
+            pending?.title ?? "",
+            isPresented: Binding(get: { pending != nil },
+                                 set: { if !$0 { pending = nil } }),
+            titleVisibility: .visible
+        ) {
+            if let p = pending {
+                Button(p.confirmTitle, role: p.destructive ? .destructive : nil) {
+                    let action = p.action, temp = p.temperature
+                    pending = nil
+                    Task { await store.remote(action, temperature: temp) }
                 }
-                .fill(Color(red: 0.78, green: 0.85, blue: 0.93).opacity(0.55))
-                // 地面，近白
-                Rectangle()
-                    .fill(LinearGradient(colors: [Color(red: 0.97, green: 0.97, blue: 0.98),
-                                                  Color(red: 0.92, green: 0.94, blue: 0.97)],
-                                         startPoint: .top, endPoint: .bottom))
-                    .frame(height: h * 0.20)
-                    .position(x: w / 2, y: h * 0.90)
-                // 车影
-                Ellipse()
-                    .fill(Color(red: 0.45, green: 0.55, blue: 0.70).opacity(0.22))
-                    .frame(width: w * 0.70, height: h * 0.06)
-                    .position(x: w * 0.5, y: h * 0.89)
-                    .blur(radius: 5)
+                Button("取消", role: .cancel) { pending = nil }
             }
+        } message: {
+            Text(pending?.message ?? "")
         }
     }
 }
 
-/// SUV 车身：银白车身 + 浅蓝车窗 + 一道落日橙轮廓线，纯 Path 绘制。
-struct CarSilhouette: View {
+extension View {
+    func remoteConfirm(_ pending: Binding<PendingRemote?>) -> some View {
+        modifier(RemoteConfirm(pending: pending))
+    }
+}
+
+/// 操作胶囊：开启/主操作落日橙，关闭浅灰，待接入禁用灰。
+struct CapsuleAction: View {
+    var title: String
+    var active: Bool = false
+    var pending: Bool = false
+    var action: () -> Void = {}
     var body: some View {
-        GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
-            ZStack {
-                Path { p in
-                    p.move(to: CGPoint(x: w * 0.03, y: h * 0.78))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.06, y: h * 0.58),
-                                   control: CGPoint(x: w * 0.02, y: h * 0.66))
-                    p.addLine(to: CGPoint(x: w * 0.16, y: h * 0.52))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.30, y: h * 0.30),
-                                   control: CGPoint(x: w * 0.22, y: h * 0.34))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.62, y: h * 0.26),
-                                   control: CGPoint(x: w * 0.46, y: h * 0.24))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.82, y: h * 0.48),
-                                   control: CGPoint(x: w * 0.74, y: h * 0.30))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.96, y: h * 0.60),
-                                   control: CGPoint(x: w * 0.92, y: h * 0.52))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.97, y: h * 0.78),
-                                   control: CGPoint(x: w * 0.98, y: h * 0.70))
-                    p.addLine(to: CGPoint(x: w * 0.90, y: h * 0.80))
-                    p.addArc(center: CGPoint(x: w * 0.78, y: h * 0.80),
-                             radius: w * 0.085,
-                             startAngle: .degrees(0), endAngle: .degrees(180),
-                             clockwise: true)
-                    p.addLine(to: CGPoint(x: w * 0.34, y: h * 0.80))
-                    p.addArc(center: CGPoint(x: w * 0.22, y: h * 0.80),
-                             radius: w * 0.085,
-                             startAngle: .degrees(0), endAngle: .degrees(180),
-                             clockwise: true)
-                    p.addLine(to: CGPoint(x: w * 0.03, y: h * 0.78))
-                    p.closeSubpath()
-                }
-                .fill(LinearGradient(colors: [Color.white,
-                                              Color(red: 0.82, green: 0.87, blue: 0.93),
-                                              Color(red: 0.68, green: 0.75, blue: 0.85)],
-                                     startPoint: .top, endPoint: .bottom))
-                .shadow(color: Color(red: 0.40, green: 0.50, blue: 0.65).opacity(0.25),
-                        radius: 10, x: 0, y: 6)
-                // 车顶轮廓线，落日橙只出现这一道
-                Path { p in
-                    p.move(to: CGPoint(x: w * 0.16, y: h * 0.52))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.30, y: h * 0.30),
-                                   control: CGPoint(x: w * 0.22, y: h * 0.34))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.62, y: h * 0.26),
-                                   control: CGPoint(x: w * 0.46, y: h * 0.24))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.82, y: h * 0.48),
-                                   control: CGPoint(x: w * 0.74, y: h * 0.30))
-                }
-                .stroke(Color.sunset.opacity(0.85),
-                        style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                // 车窗，浅蓝
-                Path { p in
-                    p.move(to: CGPoint(x: w * 0.24, y: h * 0.50))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.34, y: h * 0.34),
-                                   control: CGPoint(x: w * 0.28, y: h * 0.38))
-                    p.addLine(to: CGPoint(x: w * 0.47, y: h * 0.32))
-                    p.addLine(to: CGPoint(x: w * 0.47, y: h * 0.50))
-                    p.closeSubpath()
-                    p.move(to: CGPoint(x: w * 0.51, y: h * 0.32))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.72, y: h * 0.46),
-                                   control: CGPoint(x: w * 0.64, y: h * 0.32))
-                    p.addLine(to: CGPoint(x: w * 0.51, y: h * 0.50))
-                    p.closeSubpath()
-                }
-                .fill(LinearGradient(colors: [Color(red: 0.72, green: 0.84, blue: 0.95),
-                                              Color(red: 0.55, green: 0.70, blue: 0.86)],
-                                     startPoint: .top, endPoint: .bottom))
-                // 腰线
-                Path { p in
-                    p.move(to: CGPoint(x: w * 0.08, y: h * 0.64))
-                    p.addQuadCurve(to: CGPoint(x: w * 0.92, y: h * 0.62),
-                                   control: CGPoint(x: w * 0.50, y: h * 0.58))
-                }
-                .stroke(Color.white.opacity(0.75), lineWidth: 1.5)
-                // 车灯
-                Capsule()
-                    .fill(Color(red: 1.0, green: 0.88, blue: 0.60))
-                    .frame(width: w * 0.055, height: h * 0.045)
-                    .position(x: w * 0.935, y: h * 0.62)
-                Capsule()
-                    .fill(Color.red.opacity(0.75))
-                    .frame(width: w * 0.04, height: h * 0.04)
-                    .position(x: w * 0.055, y: h * 0.62)
-                // 车轮
-                ForEach([0.22, 0.78], id: \.self) { cx in
-                    ZStack {
-                        Circle().fill(Color(red: 0.16, green: 0.18, blue: 0.22))
-                        Circle().stroke(Color.white.opacity(0.65), lineWidth: 2)
-                            .padding(w * 0.022)
-                        Circle().fill(Color.white.opacity(0.85))
-                            .frame(width: w * 0.018, height: w * 0.018)
-                    }
-                    .frame(width: w * 0.15, height: w * 0.15)
-                    .position(x: w * cx, y: h * 0.80)
-                }
+        Button(action: action) {
+            HStack(spacing: 4) {
+                Text(title)
+                    .font(.subheadline.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                if pending { PendingBadge() }
             }
+            .foregroundStyle(pending ? Color.secondary
+                             : (active ? Color.white : Color.ink))
+            .frame(maxWidth: .infinity)
+            .frame(height: 44)
+            .background(pending ? Color.chipBG.opacity(0.6)
+                        : (active ? Color.sunset : Color.chipBG),
+                        in: Capsule())
         }
+        .buttonStyle(.plain)
+        .disabled(pending)
+        .opacity(pending ? 0.75 : 1)
+    }
+}
+
+/// 方格卡骨架（控车六卡同一格局）
+struct GridCard<Icon: View, Actions: View>: View {
+    var title: String
+    var bigStatus: String
+    var statusAlert: Bool = false
+    var subStatus: String
+    @ViewBuilder var icon: Icon
+    @ViewBuilder var actions: Actions
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .center) {
+                Text(title)
+                    .font(.headline)
+                    .foregroundStyle(Color.ink)
+                    .lineLimit(1)
+                Spacer()
+                icon
+            }
+            Text(bigStatus)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(statusAlert ? Color.sunset : Color.ink)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Text(subStatus)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(2)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            actions
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, minHeight: 236, maxHeight: .infinity, alignment: .topLeading)
+        .glassCard()
     }
 }
