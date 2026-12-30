@@ -255,6 +255,7 @@ struct HomeView: View {
                 HStack(spacing: 10) {
                     Button { acTemp = max(18, acTemp - 1) } label: {
                         Image(systemName: "minus")
+                            .font(.system(size: 36 * IconSpec.ratio, weight: .semibold))
                             .frame(width: 36, height: 36)
                             .background(Color.chipBG, in: Circle())
                     }
@@ -264,6 +265,7 @@ struct HomeView: View {
                         .frame(maxWidth: .infinity)
                     Button { acTemp = min(30, acTemp + 1) } label: {
                         Image(systemName: "plus")
+                            .font(.system(size: 36 * IconSpec.ratio, weight: .semibold))
                             .foregroundStyle(Color.sunset)
                             .frame(width: 36, height: 36)
                             .background(Color.chipBG, in: Circle())

@@ -134,8 +134,9 @@ struct LoginView: View {
                        content: UITextContentType) -> some View {
         HStack(spacing: 10) {
             Image(systemName: icon)
+                .font(.system(size: 24 * IconSpec.ratio + 4, weight: .semibold))
                 .foregroundStyle(Color.sunset)
-                .frame(width: 20)
+                .frame(width: 24, height: 24, alignment: .center)
             TextField(hint, text: text)
                 .keyboardType(keyboard)
                 .textContentType(content)

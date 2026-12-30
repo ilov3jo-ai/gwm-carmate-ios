@@ -237,7 +237,8 @@ struct TemperaturePage: View {
     private func switchChip(title: String, system: String) -> some View {
         VStack(spacing: 3) {
             Image(systemName: system)
-                .font(.system(size: 20, weight: .semibold))
+                .font(.system(size: 28, weight: .semibold))
+                .frame(width: 36, height: 36, alignment: .center)
                 .foregroundStyle(.secondary)
             Text(title)
                 .font(.caption.weight(.semibold))
@@ -261,7 +262,7 @@ struct TemperaturePage: View {
                 HStack {
                     Button { temp = max(18, temp - 1) } label: {
                         Image(systemName: "minus")
-                            .font(.headline)
+                            .font(.system(size: 48 * IconSpec.ratio, weight: .semibold))
                             .frame(width: 48, height: 48)
                             .background(Color.chipBG, in: Circle())
                     }
@@ -277,7 +278,7 @@ struct TemperaturePage: View {
                     Spacer()
                     Button { temp = min(30, temp + 1) } label: {
                         Image(systemName: "plus")
-                            .font(.headline)
+                            .font(.system(size: 48 * IconSpec.ratio, weight: .semibold))
                             .foregroundStyle(Color.sunset)
                             .frame(width: 48, height: 48)
                             .background(Color.chipBG, in: Circle())

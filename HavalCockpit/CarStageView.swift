@@ -53,7 +53,7 @@ struct CarHeroView: View {
                     HStack {
                         Spacer()
                         Image(systemName: locked ? "lock.fill" : "lock.open.fill")
-                            .font(.system(size: 13, weight: .bold))
+                            .font(.system(size: 26 * IconSpec.ratio, weight: .bold))
                             .foregroundStyle(locked ? Color.white : Color.sunset)
                             .frame(width: 30, height: 30)
                             .background(locked ? Color.sunset : Color.surface, in: Circle())

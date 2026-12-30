@@ -79,7 +79,11 @@ enum IconSpec {
     static let buttonCircle: CGFloat = 56
     static let cardCircle: CGFloat = 40
     static let navCircle: CGFloat = 34
-    static let iconSize: CGFloat = 20
+    /// 图标与圆底/方框的统一对称关系：图标等比例占框 58%（约五分之三），
+    /// 左右、上下各留 21% 对称留白，图标圆心与框圆心严格重合。
+    static let ratio: CGFloat = 0.58
+    static func glyphSize(for diameter: CGFloat) -> CGFloat { diameter * ratio }
+    static func glyphBox(for diameter: CGFloat) -> CGFloat { diameter * ratio }
 }
 
 struct IconCircle: View {
@@ -90,9 +94,12 @@ struct IconCircle: View {
         ZStack {
             Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
             Image(systemName: system)
-                .font(.system(size: IconSpec.iconSize * diameter / IconSpec.cardCircle,
+                .font(.system(size: IconSpec.glyphSize(for: diameter),
                               weight: .semibold))
                 .foregroundStyle(active ? Color.sunset : Color.ink)
+                .frame(width: IconSpec.glyphBox(for: diameter),
+                       height: IconSpec.glyphBox(for: diameter),
+                       alignment: .center)
         }
         .frame(width: diameter, height: diameter)
     }
@@ -126,7 +133,7 @@ struct FanIconCircle: View {
         ZStack {
             Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
             FanIcon(color: active ? Color.sunset : Color.ink)
-                .frame(width: diameter * 0.5, height: diameter * 0.5)
+                .frame(width: IconSpec.glyphBox(for: diameter), height: IconSpec.glyphBox(for: diameter))
         }
         .frame(width: diameter, height: diameter)
     }
@@ -169,7 +176,7 @@ struct WindowIconCircle: View {
         ZStack {
             Circle().fill(active ? Color.sunset.opacity(0.16) : Color.chipBG)
             CarWindowIcon()
-                .frame(width: diameter * 0.52, height: diameter * 0.42)
+                .frame(width: IconSpec.glyphBox(for: diameter), height: diameter * 0.48)
                 .foregroundStyle(active ? Color.sunset : Color.ink)
         }
         .frame(width: diameter, height: diameter)
@@ -190,11 +197,11 @@ struct RefreshButton: View {
                     ProgressView().controlSize(.small)
                 } else {
                     Image(systemName: "arrow.clockwise")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: IconSpec.glyphSize(for: IconSpec.cardCircle), weight: .semibold))
                         .foregroundStyle(Color.ink)
                 }
             }
-            .frame(width: 40, height: 40)
+            .frame(width: IconSpec.cardCircle, height: IconSpec.cardCircle)
             .shadow(color: Color.cardShadow, radius: 6, x: 0, y: 3)
         }
         .buttonStyle(.plain)
